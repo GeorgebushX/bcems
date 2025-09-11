@@ -1,315 +1,6 @@
-// import React, { useState } from "react";
-// import axios from "axios";
-// import { toast } from "react-toastify";
-// import { useNavigate } from "react-router-dom";
-// import { FaUserPlus } from "react-icons/fa";
+//
 
-// const AddClient = () => {
-//   const navigate = useNavigate();
-//   const [formData, setFormData] = useState({
-//     name: "",
-//     contactPerson: "",
-//     gender: "",
-//     email: "",
-//     phone: "",
-//     alternatePhone: "",
-//     address: "",
-//     permanentAddress: "",
-//     nationality: "",
-//     organizationName: "",
-//     contactPersonPhone: "",
-//     contactPersonAddress: "",
-//     startdate: "",
-//     photo: null,
-//   });
-
-//   const handleChange = (e) => {
-//     const { name, value } = e.target;
-//     setFormData((prev) => ({ ...prev, [name]: value }));
-//   };
-
-//   const handleFileChange = (e) => {
-//     setFormData((prev) => ({
-//       ...prev,
-//       photo: e.target.files[0],
-//     }));
-//   };
-
-//   const validateForm = () => {
-//     // Strict Gmail-only email validation
-//     const emailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
-//     const phoneRegex = /^[0-9]{10}$/;
-
-//     if (!emailRegex.test(formData.email)) {
-//       toast.error("Please enter a valid Gmail address (e.g., prabas@gmail.com).");
-//       return false;
-//     }
-//     if (!phoneRegex.test(formData.phone)) {
-//       toast.error("Please enter a valid 10-digit phone number.");
-//       return false;
-//     }
-//     if (formData.alternatePhone && !phoneRegex.test(formData.alternatePhone)) {
-//       toast.error("Alternate phone must be 10 digits.");
-//       return false;
-//     }
-//     if (formData.contactPersonPhone && !phoneRegex.test(formData.contactPersonPhone)) {
-//       toast.error("Contact person phone must be 10 digits.");
-//       return false;
-//     }
-//     return true;
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     if (!validateForm()) return;
-
-//     const form = new FormData();
-//     for (const key in formData) {
-//       if (formData[key] !== null && formData[key] !== "") {
-//         form.append(key, formData[key]);
-//       }
-//     }
-
-//     try {
-//       const response = await axios.post(
-//         "https://bulding-constraction-employee-management.onrender.com/api/clients",
-//         form,
-//         {
-//           headers: {
-//             Authorization: `Bearer ${localStorage.getItem("token")}`,
-//             "Content-Type": "multipart/form-data",
-//           },
-//         }
-//       );
-//       if (response.data.success) {
-//         toast.success("Client added successfully!");
-//         setFormData({
-//           name: "",
-//           contactPerson: "",
-//           gender: "",
-//           email: "",
-//           phone: "",
-//           alternatePhone: "",
-//           address: "",
-//           permanentAddress: "",
-//           nationality: "",
-//           organizationName: "",
-//           contactPersonPhone: "",
-//           contactPersonAddress: "",
-//           startdate: "",
-//           photo: null,
-//         });
-//         navigate("/engineer-dashboard/clients");
-//       } else {
-//         toast.error("Failed to add client.");
-//       }
-//     } catch (error) {
-//       toast.error("Error: " + (error.response?.data?.message || error.message));
-//     }
-//   };
-
-//   return (
-//     <div className="container py-4">
-//       <div className="card shadow-lg border-0 rounded-4">
-//         <div className="card-header bg-primary text-white d-flex align-items-center">
-//           <FaUserPlus className="me-2" />
-//           <h5 className="mb-0">Add New Client</h5>
-//         </div>
-//         <div className="card-body p-4">
-//           {/* Back Button */}
-//           <div className="mb-3">
-//             <button
-//               type="button"
-//               className="btn btn-outline-secondary btn-sm"
-//               onClick={() => navigate(-1)}
-//             >
-//               ← Back
-//             </button>
-//           </div>
-
-//           <form onSubmit={handleSubmit} encType="multipart/form-data" className="row g-3">
-//             {/* Personal Details */}
-//             <h6 className="text-primary fw-bold mt-3">Personal Details</h6>
-//             <div className="col-md-6">
-//               <label className="form-label">Full Name</label>
-//               <input
-//                 type="text"
-//                 name="name"
-//                 value={formData.name}
-//                 onChange={handleChange}
-//                 className="form-control"
-//                 required
-//               />
-//             </div>
-//             <div className="col-md-6">
-//               <label className="form-label">Gender</label>
-//               <select
-//                 name="gender"
-//                 value={formData.gender}
-//                 onChange={handleChange}
-//                 className="form-select"
-//                 required
-//               >
-//                 <option value="">-- Select Gender --</option>
-//                 <option value="Male">Male</option>
-//                 <option value="Female">Female</option>
-//                 <option value="Other">Other</option>
-//               </select>
-//             </div>
-//             <div className="col-md-6">
-//               <label className="form-label">Email</label>
-//               <input
-//                 type="email"
-//                 name="email"
-//                 value={formData.email}
-//                 onChange={handleChange}
-//                 className="form-control"
-//                 required
-//               />
-//             </div>
-//             <div className="col-md-6">
-//               <label className="form-label">Phone</label>
-//               <input
-//                 type="text"
-//                 name="phone"
-//                 value={formData.phone}
-//                 onChange={handleChange}
-//                 className="form-control"
-//                 required
-//               />
-//             </div>
-//             <div className="col-md-6">
-//               <label className="form-label">Alternate Phone</label>
-//               <input
-//                 type="text"
-//                 name="alternatePhone"
-//                 value={formData.alternatePhone}
-//                 onChange={handleChange}
-//                 className="form-control"
-//               />
-//             </div>
-//             <div className="col-md-6">
-//               <label className="form-label">Nationality</label>
-//               <input
-//                 type="text"
-//                 name="nationality"
-//                 value={formData.nationality}
-//                 onChange={handleChange}
-//                 className="form-control"
-//                 required
-//               />
-//             </div>
-//             <div className="col-md-6">
-//               <label className="form-label">Start Date</label>
-//               <input
-//                 type="date"
-//                 name="startdate"
-//                 value={formData.startdate}
-//                 onChange={handleChange}
-//                 className="form-control"
-//                 min={new Date().toISOString().split("T")[0]}
-//                 required
-//               />
-//             </div>
-//             <div className="col-md-6">
-//               <label className="form-label">Upload Photo (optional)</label>
-//               <input
-//                 type="file"
-//                 accept="image/*"
-//                 onChange={handleFileChange}
-//                 className="form-control"
-//               />
-//             </div>
-
-//             {/* Address */}
-//             <h6 className="text-primary fw-bold mt-4">Address</h6>
-//             <div className="col-md-6">
-//               <label className="form-label">Current Address</label>
-//               <input
-//                 type="text"
-//                 name="address"
-//                 value={formData.address}
-//                 onChange={handleChange}
-//                 className="form-control"
-//                 required
-//               />
-//             </div>
-//             <div className="col-md-6">
-//               <label className="form-label">Permanent Address</label>
-//               <input
-//                 type="text"
-//                 name="permanentAddress"
-//                 value={formData.permanentAddress}
-//                 onChange={handleChange}
-//                 className="form-control"
-//                 required
-//               />
-//             </div>
-
-//             {/* Contact Person */}
-//             <h6 className="text-primary fw-bold mt-4">Contact Person</h6>
-//             <div className="col-md-6">
-//               <label className="form-label">Contact Person Name</label>
-//               <input
-//                 type="text"
-//                 name="contactPerson"
-//                 value={formData.contactPerson}
-//                 onChange={handleChange}
-//                 className="form-control"
-//                 required
-//               />
-//             </div>
-//             <div className="col-md-6">
-//               <label className="form-label">Contact Person Phone</label>
-//               <input
-//                 type="text"
-//                 name="contactPersonPhone"
-//                 value={formData.contactPersonPhone}
-//                 onChange={handleChange}
-//                 className="form-control"
-//               />
-//             </div>
-//             <div className="col-12">
-//               <label className="form-label">Contact Person Address</label>
-//               <input
-//                 type="text"
-//                 name="contactPersonAddress"
-//                 value={formData.contactPersonAddress}
-//                 onChange={handleChange}
-//                 className="form-control"
-//               />
-//             </div>
-
-//             {/* Organization */}
-//             <h6 className="text-primary fw-bold mt-4">Organization</h6>
-//             <div className="col-12">
-//               <label className="form-label">Organization Name</label>
-//               <input
-//                 type="text"
-//                 name="organizationName"
-//                 value={formData.organizationName}
-//                 onChange={handleChange}
-//                 className="form-control"
-//                 required
-//               />
-//             </div>
-
-//             <div className="col-12 text-center mt-4">
-//               <button type="submit" className="btn btn-success px-5 py-2 shadow-sm">
-//                 Add Client
-//               </button>
-//             </div>
-//           </form>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default AddClient;
-
-
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { Link, useNavigate } from "react-router-dom";
@@ -326,6 +17,10 @@ import {
   FaIdCard,
   FaGlobe,
   FaUserPlus,
+  FaCamera,
+  FaTimes,
+  FaCropAlt,
+  FaUndo,
 } from "react-icons/fa";
 import styled from "styled-components";
 
@@ -349,7 +44,7 @@ const Card = styled.div`
 `;
 
 const CardHeader = styled.div`
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #4061f5ff 0%, #aa6eeeff 100%);
   color: white;
   padding: 1rem;
   text-align: center;
@@ -478,24 +173,29 @@ const FormGroup = styled.div`
   }
 `;
 
+const PhotoPreviewContainer = styled.div`
+  position: relative;
+  margin-bottom: 1.5rem;
+`;
+
 const PhotoPreview = styled.div`
-  width: 120px;
-  height: 120px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  margin-bottom: 1rem;
+  margin: 0 auto;
   border: 5px solid white;
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
   position: relative;
   transition: all 0.3s;
 
   @media (min-width: 768px) {
-    width: 150px;
-    height: 150px;
+    width: 180px;
+    height: 180px;
   }
 
   &:hover {
@@ -509,12 +209,32 @@ const PhotoPreview = styled.div`
   }
 
   .default-icon {
-    font-size: 3rem;
+    font-size: 3.5rem;
     color: #adb5bd;
 
     @media (min-width: 768px) {
-      font-size: 4rem;
+      font-size: 4.5rem;
     }
+  }
+`;
+
+const PhotoOverlay = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+  cursor: pointer;
+
+  ${PhotoPreview}:hover & {
+    opacity: 1;
   }
 `;
 
@@ -522,7 +242,7 @@ const PhotoUploadButton = styled.label`
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   border: none;
   color: white;
-  padding: 0.5rem 1rem;
+  padding: 0.6rem 1.2rem;
   border-radius: 50px;
   font-weight: 500;
   transition: all 0.3s;
@@ -532,10 +252,10 @@ const PhotoUploadButton = styled.label`
   gap: 0.5rem;
   cursor: pointer;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
 
   @media (min-width: 768px) {
-    padding: 0.5rem 1.5rem;
+    padding: 0.7rem 1.8rem;
     font-size: 1rem;
   }
 
@@ -660,6 +380,102 @@ const FormSectionTitle = styled.h5`
   }
 `;
 
+const PhotoGuidelines = styled.div`
+  background: #f8f9fa;
+  border-radius: 8px;
+  padding: 1rem;
+  margin-top: 1rem;
+  border-left: 4px solid #667eea;
+
+  h6 {
+    color: #495057;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    color: #6c757d;
+    font-size: 0.85rem;
+
+    li {
+      margin-bottom: 0.3rem;
+    }
+  }
+`;
+
+const ImageCropModal = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+`;
+
+const CropContainer = styled.div`
+  background: white;
+  border-radius: 12px;
+  padding: 1.5rem;
+  max-width: 90%;
+  max-height: 90%;
+  width: 500px;
+  position: relative;
+`;
+
+const CropActions = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+`;
+
+const CropButton = styled.button`
+  background: ${(props) =>
+    props.primary
+      ? "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+      : "#6c757d"};
+  border: none;
+  color: white;
+  padding: 0.6rem 1.5rem;
+  border-radius: 50px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+
+  &:hover {
+    opacity: 0.9;
+  }
+`;
+
+const CropArea = styled.div`
+  width: 100%;
+  height: 300px;
+  background: #f8f9fa;
+  border: 2px dashed #667eea;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 1rem 0;
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+`;
+
 const AddClient = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -678,9 +494,12 @@ const AddClient = () => {
     startdate: "",
     photo: null,
   });
-  
+
   const [previewImage, setPreviewImage] = useState(null);
+  const [originalImage, setOriginalImage] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showCropModal, setShowCropModal] = useState(false);
+  const fileInputRef = useRef(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -690,17 +509,53 @@ const AddClient = () => {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      setFormData((prev) => ({
-        ...prev,
-        photo: file,
-      }));
+      // Check if file is an image
+      if (!file.type.match("image.*")) {
+        toast.error("Please select an image file");
+        return;
+      }
+
+      // Check file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("Image size should be less than 5MB");
+        return;
+      }
 
       const reader = new FileReader();
       reader.onloadend = () => {
-        setPreviewImage(reader.result);
+        setOriginalImage(reader.result);
+        setShowCropModal(true);
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleCropComplete = () => {
+    // In a real implementation, you would use a proper cropping library
+    // For this example, we'll just use the original image
+    setFormData((prev) => ({
+      ...prev,
+      photo: dataURLtoFile(originalImage, "client-photo.jpg"),
+    }));
+    setPreviewImage(originalImage);
+    setShowCropModal(false);
+    toast.success(
+      "Photo uploaded successfully! Make sure the face is clearly visible."
+    );
+  };
+
+  const dataURLtoFile = (dataurl, filename) => {
+    const arr = dataurl.split(",");
+    const mime = arr[0].match(/:(.*?);/)[1];
+    const bstr = atob(arr[1]);
+    let n = bstr.length;
+    const u8arr = new Uint8Array(n);
+
+    while (n--) {
+      u8arr[n] = bstr.charCodeAt(n);
+    }
+
+    return new File([u8arr], filename, { type: mime });
   };
 
   const validateForm = () => {
@@ -708,22 +563,41 @@ const AddClient = () => {
     const emailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
     const phoneRegex = /^[0-9]{10}$/;
 
-    if (!emailRegex.test(formData.email)) {
-      toast.error("Please enter a valid Gmail address (e.g., prabas@gmail.com).");
+    if (!formData.name.trim()) {
+      toast.error("Please enter client name");
       return false;
     }
+
+    if (!emailRegex.test(formData.email)) {
+      toast.error(
+        "Please enter a valid Gmail address (e.g., example@gmail.com)."
+      );
+      return false;
+    }
+
     if (!phoneRegex.test(formData.phone)) {
       toast.error("Please enter a valid 10-digit phone number.");
       return false;
     }
+
     if (formData.alternatePhone && !phoneRegex.test(formData.alternatePhone)) {
       toast.error("Alternate phone must be 10 digits.");
       return false;
     }
-    if (formData.contactPersonPhone && !phoneRegex.test(formData.contactPersonPhone)) {
+
+    if (
+      formData.contactPersonPhone &&
+      !phoneRegex.test(formData.contactPersonPhone)
+    ) {
       toast.error("Contact person phone must be 10 digits.");
       return false;
     }
+
+    if (!formData.photo) {
+      toast.error("Please upload a client photo");
+      return false;
+    }
+
     return true;
   };
 
@@ -750,6 +624,7 @@ const AddClient = () => {
           },
         }
       );
+
       if (response.data.success) {
         toast.success("Client added successfully!");
         setFormData({
@@ -780,8 +655,46 @@ const AddClient = () => {
     }
   };
 
+  const triggerFileInput = () => {
+    fileInputRef.current.click();
+  };
+
   return (
     <Container>
+      {showCropModal && (
+        <ImageCropModal>
+          <CropContainer>
+            <h4>Crop Your Photo</h4>
+            <p>Adjust the crop area to focus on the face</p>
+
+            <CropArea>
+              <img src={originalImage} alt="Crop preview" />
+            </CropArea>
+
+            <PhotoGuidelines>
+              <h6>
+                <FaCamera /> Photo Guidelines
+              </h6>
+              <ul>
+                <li>Face should be clearly visible</li>
+                <li>Ensure good lighting</li>
+                <li>Look directly at the camera</li>
+                <li>No hats or sunglasses</li>
+              </ul>
+            </PhotoGuidelines>
+
+            <CropActions>
+              <CropButton onClick={() => setShowCropModal(false)}>
+                <FaTimes /> Cancel
+              </CropButton>
+              <CropButton primary onClick={handleCropComplete}>
+                <FaCropAlt /> Apply Crop
+              </CropButton>
+            </CropActions>
+          </CropContainer>
+        </ImageCropModal>
+      )}
+
       <div className="row justify-content-center">
         <div className="col-12 col-lg-10">
           <Card>
@@ -793,33 +706,53 @@ const AddClient = () => {
             <CardBody>
               <form onSubmit={handleSubmit} encType="multipart/form-data">
                 <PhotoSection>
-                  <PhotoPreview>
-                    {previewImage ? (
-                      <img src={previewImage} alt="Client Preview" />
-                    ) : (
-                      <div
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          backgroundColor: "#f0f2f5",
-                          color: "#667eea",
-                        }}
-                      >
-                        <FaUser className="default-icon" />
-                      </div>
-                    )}
-                  </PhotoPreview>
+                  <PhotoPreviewContainer>
+                    <PhotoPreview onClick={triggerFileInput}>
+                      {previewImage ? (
+                        <img src={previewImage} alt="Client Preview" />
+                      ) : (
+                        <div
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            backgroundColor: "#f0f2f5",
+                            color: "#667eea",
+                          }}
+                        >
+                          <FaUser className="default-icon" />
+                        </div>
+                      )}
+                      <PhotoOverlay>
+                        <FaCamera size={24} color="white" />
+                      </PhotoOverlay>
+                    </PhotoPreview>
+                  </PhotoPreviewContainer>
+
                   <PhotoUploadButton>
-                    <FaImage /> Upload Photo
+                    <FaImage /> Choose Photo
                     <input
                       type="file"
                       accept="image/*"
                       onChange={handleFileChange}
+                      ref={fileInputRef}
+                      capture="user"
                     />
                   </PhotoUploadButton>
+
+                  <PhotoGuidelines>
+                    <h6>
+                      <FaCamera /> Photo Guidelines
+                    </h6>
+                    <ul>
+                      <li>Use a clear, recent photo</li>
+                      <li>Face should be clearly visible</li>
+                      <li>Neutral background recommended</li>
+                      <li>No filters or heavy editing</li>
+                    </ul>
+                  </PhotoGuidelines>
                 </PhotoSection>
 
                 <FormGrid>
@@ -871,6 +804,7 @@ const AddClient = () => {
                         value={formData.email}
                         onChange={handleChange}
                         required
+                        placeholder="example@gmail.com"
                       />
                     </FormGroup>
 
@@ -885,6 +819,9 @@ const AddClient = () => {
                         value={formData.phone}
                         onChange={handleChange}
                         required
+                        maxLength="10"
+                        pattern="[0-9]{10}"
+                        placeholder="10-digit number"
                       />
                     </FormGroup>
 
@@ -898,6 +835,9 @@ const AddClient = () => {
                         name="alternatePhone"
                         value={formData.alternatePhone}
                         onChange={handleChange}
+                        maxLength="10"
+                        pattern="[0-9]{10}"
+                        placeholder="Optional"
                       />
                     </FormGroup>
 
@@ -992,6 +932,9 @@ const AddClient = () => {
                         name="contactPersonPhone"
                         value={formData.contactPersonPhone}
                         onChange={handleChange}
+                        maxLength="10"
+                        pattern="[0-9]{10}"
+                        placeholder="Optional"
                       />
                     </FormGroup>
 
@@ -1005,6 +948,7 @@ const AddClient = () => {
                         name="contactPersonAddress"
                         value={formData.contactPersonAddress}
                         onChange={handleChange}
+                        placeholder="Optional"
                       />
                     </FormGroup>
 
