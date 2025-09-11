@@ -20,7 +20,8 @@ import {
   FaCamera,
   FaTimes,
   FaCropAlt,
-  FaUndo,
+  FaFolderOpen,
+  FaMobileAlt,
 } from "react-icons/fa";
 import styled from "styled-components";
 
@@ -238,11 +239,28 @@ const PhotoOverlay = styled.div`
   }
 `;
 
+const PhotoUploadOptions = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 400px;
+  margin-top: 1rem;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    justify-content: center;
+  }
+`;
+
 const PhotoUploadButton = styled.label`
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: ${(props) =>
+    props.primary
+      ? "linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
+      : "linear-gradient(135deg, #5cb85c 0%, #449d44 100%)"};
   border: none;
   color: white;
-  padding: 0.6rem 1.2rem;
+  padding: 0.8rem 1.5rem;
   border-radius: 50px;
   font-weight: 500;
   transition: all 0.3s;
@@ -253,10 +271,14 @@ const PhotoUploadButton = styled.label`
   cursor: pointer;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   font-size: 0.9rem;
+  text-align: center;
+  flex: 1;
 
   @media (min-width: 768px) {
-    padding: 0.7rem 1.8rem;
+    padding: 0.8rem 1.5rem;
     font-size: 1rem;
+    flex: none;
+    min-width: 180px;
   }
 
   &:hover {
@@ -386,6 +408,7 @@ const PhotoGuidelines = styled.div`
   padding: 1rem;
   margin-top: 1rem;
   border-left: 4px solid #667eea;
+  max-width: 500px;
 
   h6 {
     color: #495057;
@@ -499,15 +522,15 @@ const AddClient = () => {
   const [originalImage, setOriginalImage] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showCropModal, setShowCropModal] = useState(false);
-  const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
+  const albumInputRef = useRef(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
+  const processSelectedImage = (file) => {
     if (file) {
       // Check if file is an image
       if (!file.type.match("image.*")) {
@@ -528,6 +551,14 @@ const AddClient = () => {
       };
       reader.readAsDataURL(file);
     }
+  };
+
+  const handleCameraCapture = (e) => {
+    processSelectedImage(e.target.files[0]);
+  };
+
+  const handleAlbumSelect = (e) => {
+    processSelectedImage(e.target.files[0]);
   };
 
   const handleCropComplete = () => {
@@ -655,8 +686,12 @@ const AddClient = () => {
     }
   };
 
-  const triggerFileInput = () => {
-    fileInputRef.current.click();
+  const triggerCameraInput = () => {
+    cameraInputRef.current.click();
+  };
+
+  const triggerAlbumInput = () => {
+    albumInputRef.current.click();
   };
 
   return (
@@ -707,7 +742,7 @@ const AddClient = () => {
               <form onSubmit={handleSubmit} encType="multipart/form-data">
                 <PhotoSection>
                   <PhotoPreviewContainer>
-                    <PhotoPreview onClick={triggerFileInput}>
+                    <PhotoPreview onClick={triggerAlbumInput}>
                       {previewImage ? (
                         <img src={previewImage} alt="Client Preview" />
                       ) : (
@@ -731,26 +766,39 @@ const AddClient = () => {
                     </PhotoPreview>
                   </PhotoPreviewContainer>
 
-                  <PhotoUploadButton>
-                    <FaImage /> Choose Photo
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleFileChange}
-                      ref={fileInputRef}
-                      capture="user"
-                    />
-                  </PhotoUploadButton>
+                  <PhotoUploadOptions>
+                    <PhotoUploadButton primary onClick={triggerCameraInput}>
+                      <FaCamera /> Take Photo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleCameraCapture}
+                        ref={cameraInputRef}
+                        capture="user"
+                      />
+                    </PhotoUploadButton>
+
+                    <PhotoUploadButton onClick={triggerAlbumInput}>
+                      <FaFolderOpen /> Choose from Album
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleAlbumSelect}
+                        ref={albumInputRef}
+                      />
+                    </PhotoUploadButton>
+                  </PhotoUploadOptions>
 
                   <PhotoGuidelines>
                     <h6>
                       <FaCamera /> Photo Guidelines
                     </h6>
                     <ul>
-                      <li>Use a clear, recent photo</li>
-                      <li>Face should be clearly visible</li>
+                      <li>Use a clear photo with face visible</li>
+                      <li>Recent photos are preferred</li>
                       <li>Neutral background recommended</li>
                       <li>No filters or heavy editing</li>
+                      <li>You can crop after selection</li>
                     </ul>
                   </PhotoGuidelines>
                 </PhotoSection>
