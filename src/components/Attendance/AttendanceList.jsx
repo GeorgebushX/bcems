@@ -864,9 +864,6 @@
 
 // export default AttendanceList;
 
-
-
-
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -1477,7 +1474,8 @@ const AttendanceList = () => {
 
       const res = await axios.put(
         `https://bulding-constraction-employee-management.onrender.com/api/supervisors/today/Attendance`,
-        { date, status: "Overtime" },
+        // { date, status: "Overtime" },
+        { date, status: "Fullday, Halfday, Overtime" },
         {
           headers: {
             Authorization: `Bearer ${token}`,
