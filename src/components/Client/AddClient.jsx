@@ -1037,6 +1037,8 @@
 
 // export default AddClient;
 
+
+
 import React, { useState, useRef } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -1048,7 +1050,6 @@ import {
   FaEnvelope,
   FaMapMarkerAlt,
   FaCalendarAlt,
-  FaImage,
   FaSave,
   FaArrowLeft,
   FaIdCard,
@@ -1058,7 +1059,6 @@ import {
   FaTimes,
   FaCropAlt,
   FaFolderOpen,
-  FaMobileAlt,
   FaRedo,
 } from "react-icons/fa";
 import styled from "styled-components";
@@ -1558,6 +1558,27 @@ const ResetCropButton = styled.button`
   }
 `;
 
+const CropSelection = styled.div`
+  position: absolute;
+  border: 2px solid #667eea;
+  background: rgba(102, 126, 234, 0.3);
+  cursor: move;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    bottom: -5px;
+    width: 10px;
+    height: 10px;
+    background: #667eea;
+    cursor: nwse-resize;
+  }
+`;
+
 const AddClient = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -1582,14 +1603,17 @@ const AddClient = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showCropModal, setShowCropModal] = useState(false);
   const [cropData, setCropData] = useState({
-    x: 0,
-    y: 0,
-    width: 200,
-    height: 200,
+    x: 50,
+    y: 50,
+    width: 150,
+    height: 150,
   });
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const cameraInputRef = useRef(null);
   const albumInputRef = useRef(null);
   const imageRef = useRef(null);
+  const cropRef = useRef(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -1613,7 +1637,7 @@ const AddClient = () => {
       const reader = new FileReader();
       reader.onloadend = () => {
         setOriginalImage(reader.result);
-        setCropData({ x: 0, y: 0, width: 200, height: 200 });
+        setCropData({ x: 50, y: 50, width: 150, height: 150 });
         setShowCropModal(true);
       };
       reader.readAsDataURL(file);
@@ -1641,6 +1665,12 @@ const AddClient = () => {
       const image = new Image();
 
       image.onload = () => {
+        // Calculate scale factors
+        const displayWidth = imageRef.current.offsetWidth;
+        const displayHeight = imageRef.current.offsetHeight;
+        const scaleX = image.width / displayWidth;
+        const scaleY = image.height / displayHeight;
+
         // Set canvas dimensions to the crop area
         canvas.width = cropData.width;
         canvas.height = cropData.height;
@@ -1648,10 +1678,10 @@ const AddClient = () => {
         // Draw the cropped image on the canvas
         ctx.drawImage(
           image,
-          cropData.x,
-          cropData.y,
-          cropData.width,
-          cropData.height,
+          cropData.x * scaleX,
+          cropData.y * scaleY,
+          cropData.width * scaleX,
+          cropData.height * scaleY,
           0,
           0,
           cropData.width,
@@ -1688,27 +1718,44 @@ const AddClient = () => {
     }
   };
 
-  const handleCropMove = (e) => {
-    if (e.buttons !== 1) return; // Only if left mouse button is pressed
+  const handleMouseDown = (e) => {
+    e.preventDefault();
+    setIsDragging(true);
+    setDragStart({
+      x: e.clientX - cropData.x,
+      y: e.clientY - cropData.y,
+    });
+  };
 
-    const rect = e.target.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+  const handleMouseMove = (e) => {
+    if (!isDragging) return;
+
+    const containerRect = imageRef.current.getBoundingClientRect();
+    const maxX = containerRect.width - cropData.width;
+    const maxY = containerRect.height - cropData.height;
+
+    const newX = e.clientX - dragStart.x;
+    const newY = e.clientY - dragStart.y;
 
     setCropData((prev) => ({
       ...prev,
-      x: Math.max(0, Math.min(x - prev.width / 2, rect.width - prev.width)),
-      y: Math.max(0, Math.min(y - prev.height / 2, rect.height - prev.height)),
+      x: Math.max(0, Math.min(newX, maxX)),
+      y: Math.max(0, Math.min(newY, maxY)),
     }));
   };
 
-  const handleCropResize = (e, handle) => {
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const handleResize = (e, direction) => {
     e.preventDefault();
     e.stopPropagation();
 
     const startX = e.clientX;
     const startY = e.clientY;
     const startCropData = { ...cropData };
+    const containerRect = imageRef.current.getBoundingClientRect();
 
     const onMouseMove = (moveEvent) => {
       const dx = moveEvent.clientX - startX;
@@ -1717,16 +1764,18 @@ const AddClient = () => {
       setCropData((prev) => {
         const newData = { ...prev };
 
-        switch (handle) {
-          case "right":
-            newData.width = Math.max(50, startCropData.width + dx);
-            break;
-          case "bottom":
-            newData.height = Math.max(50, startCropData.height + dy);
-            break;
+        switch (direction) {
           case "bottom-right":
             newData.width = Math.max(50, startCropData.width + dx);
             newData.height = Math.max(50, startCropData.height + dy);
+
+            // Ensure crop area stays within image bounds
+            if (newData.x + newData.width > containerRect.width) {
+              newData.width = containerRect.width - newData.x;
+            }
+            if (newData.y + newData.height > containerRect.height) {
+              newData.height = containerRect.height - newData.y;
+            }
             break;
           default:
             break;
@@ -1746,7 +1795,16 @@ const AddClient = () => {
   };
 
   const resetCrop = () => {
-    setCropData({ x: 0, y: 0, width: 200, height: 200 });
+    if (imageRef.current) {
+      const containerRect = imageRef.current.getBoundingClientRect();
+      const size = Math.min(containerRect.width, containerRect.height) * 0.6;
+      setCropData({
+        x: (containerRect.width - size) / 2,
+        y: (containerRect.height - size) / 2,
+        width: size,
+        height: size,
+      });
+    }
   };
 
   const validateForm = () => {
@@ -1857,15 +1915,12 @@ const AddClient = () => {
   return (
     <Container>
       {showCropModal && (
-        <ImageCropModal>
+        <ImageCropModal onMouseMove={handleMouseMove} onMouseUp={handleMouseUp}>
           <CropContainer>
             <h4>Crop Your Photo</h4>
             <p>Drag to move and resize the crop area</p>
 
-            <CropArea
-              onMouseMove={handleCropMove}
-              onMouseDown={(e) => e.preventDefault()}
-            >
+            <CropArea>
               {originalImage && (
                 <div style={{ position: "relative", display: "inline-block" }}>
                   <img
@@ -1874,58 +1929,16 @@ const AddClient = () => {
                     ref={imageRef}
                     style={{ maxWidth: "100%", maxHeight: "300px" }}
                   />
-                  <div
+                  <CropSelection
+                    ref={cropRef}
                     style={{
-                      position: "absolute",
                       left: `${cropData.x}px`,
                       top: `${cropData.y}px`,
                       width: `${cropData.width}px`,
                       height: `${cropData.height}px`,
-                      border: "2px solid #667eea",
-                      backgroundColor: "rgba(102, 126, 234, 0.3)",
-                      cursor: "move",
                     }}
-                    onMouseDown={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      const startX = e.clientX;
-                      const startY = e.clientY;
-                      const startCropX = cropData.x;
-                      const startCropY = cropData.y;
-
-                      const onMouseMove = (moveEvent) => {
-                        const dx = moveEvent.clientX - startX;
-                        const dy = moveEvent.clientY - startY;
-
-                        setCropData((prev) => ({
-                          ...prev,
-                          x: Math.max(
-                            0,
-                            Math.min(
-                              startCropX + dx,
-                              imageRef.current.width - prev.width
-                            )
-                          ),
-                          y: Math.max(
-                            0,
-                            Math.min(
-                              startCropY + dy,
-                              imageRef.current.height - prev.height
-                            )
-                          ),
-                        }));
-                      };
-
-                      const onMouseUp = () => {
-                        document.removeEventListener("mousemove", onMouseMove);
-                        document.removeEventListener("mouseup", onMouseUp);
-                      };
-
-                      document.addEventListener("mousemove", onMouseMove);
-                      document.addEventListener("mouseup", onMouseUp);
-                    }}
+                    onMouseDown={handleMouseDown}
                   >
-                    {/* Resize handles */}
                     <div
                       style={{
                         position: "absolute",
@@ -1936,9 +1949,9 @@ const AddClient = () => {
                         backgroundColor: "#667eea",
                         cursor: "nwse-resize",
                       }}
-                      onMouseDown={(e) => handleCropResize(e, "bottom-right")}
+                      onMouseDown={(e) => handleResize(e, "bottom-right")}
                     />
-                  </div>
+                  </CropSelection>
                 </div>
               )}
             </CropArea>

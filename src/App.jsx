@@ -90,6 +90,7 @@ import CMyAttendanceReport from "./components/ContractorDashboard/CMyAttendanceR
 import WMySalary from "./components/WMySalary";
 import WMyAttendanceReport from "./components/WMyAttendanceReport";
 import WMySalaryReport from "./components/WMySalaryReport";
+import SupervisorsList from "./components/Supervisors/SupervisorList";
 
 function App() {
   return (
@@ -118,10 +119,7 @@ function App() {
           <Route path="add-site" element={<AddSite />} />
           <Route path="update-site/:id" element={<UpdateSite />} />
 
-          <Route
-            path="/engineer-dashboard/supervisors"
-            element={<SupervisorList />}
-          />
+          <Route path="supervisors" element={<SupervisorsList />} />
           <Route path="add-supervisor" element={<AddSupervisor />} />
           <Route path="update-supervisor/:id" element={<UpdateSupervisor />} />
 
@@ -130,7 +128,7 @@ function App() {
 
           <Route path="payment" element={<PaymentList />} />
           <Route path="add-payment" element={<AddPayment />} />
-          <Route path="edit-payment/:id" element={<EditPayment />} />
+          <Route path="update_Payment/:id" element={<EditPayment />} />
           <Route path="payment-reports" element={<PaymentReport />} />
 
           <Route path="settings/change-password" element={<ChangePassword />} />
